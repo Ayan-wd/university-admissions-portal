@@ -53,3 +53,9 @@ Signed-in users can fetch program and intake options from `GET /api/catalog`. `G
 Agents create records with `POST /api/applications`. Send dates of birth as `YYYY-MM-DD`. Fetch a record at `GET /api/applications/:id`. To edit, PATCH the same URL with changed applicant fields and the current `version`. Admins can PATCH `/:id/status` under the same collection with only `status` and `version`, or DELETE the record. On HTTP 409, preserve unsaved input and reload the record before retrying.
 
 Run `npm run test:applications -w api` against a disposable migrated and seeded database to check permissions, validation, pagination and concurrent edits.
+
+## Agent portal
+
+Open <http://localhost:3000/agent/signup> to register or <http://localhost:3000/agent/login> to sign in. The site root opens agent sign-in. From **My applications**, filter by review status, select a student to view or edit their record, or choose **New application**.
+
+For the browser regression, start both apps with the default ports and a disposable migrated and seeded database. Run `npm run test:agent -w web` from the root with Google Chrome installed. The test uses headless Chrome, creates a synthetic agent and application, and leaves them in the test database. Each run counts toward local signup limits.
