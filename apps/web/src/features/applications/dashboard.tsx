@@ -1,9 +1,11 @@
 "use client";
-import Arrow from "../../components/arrow";
+import Skeleton from "./skeleton";
+import Pagination from "./pagination";
 import Link from "next/link";
 import { useState } from "react";
 import { useResource } from "../../lib/api";
 import { applicationsPath, statuses, type Row } from "./model";
+import { DeleteDialog } from "./review";
 import Status from "./status";
 
 export default function Dashboard({
@@ -14,6 +16,7 @@ export default function Dashboard({
   deleted?: boolean;
 }) {
   const base = applicationsPath(admin);
+  const [deleting, setDeleting] = useState<Row>();
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const { data, error } = useResource<{
@@ -67,7 +70,9 @@ export default function Dashboard({
             <button onClick={() => window.location.reload()}>Retry</button>
           </p>
         ) : !data ? (
-          <p role="status">Loading applications…</p>
+          <div className={admin ? "admin-rows" : ""}>
+            <Skeleton list />
+          </div>
         ) : !data.items.length ? (
           <div className="empty">
             <h2>
@@ -84,24 +89,27 @@ export default function Dashboard({
             )}
           </div>
         ) : (
-          <div className="rows">
+          <div className={admin ? "rows admin-rows" : "rows"}>
             <div className="line headings" aria-hidden="true">
               <span>Student</span>
               <span>Program</span>
               <span>Intake</span>
               <span>Status</span>
               <span>Last updated</span>
+              <span>Actions</span>
             </div>
             {data.items.map((row) => (
-              <Link key={row.id} className="line" href={base + "/" + row.id}>
-                <strong>
-                  {row.firstName} {row.lastName}
-                  {admin && (
-                    <small className="block font-normal">
-                      Agent · {row.agent?.name}
-                    </small>
-                  )}
-                </strong>
+              <div key={row.id} className="line">
+                <Link prefetch={false} href={base + "/" + row.id}>
+                  <strong>
+                    {row.firstName} {row.lastName}
+                    {admin && (
+                      <small className="block font-normal">
+                        Agent · {row.agent?.name}
+                      </small>
+                    )}
+                  </strong>
+                </Link>
                 <span>{row.program.name}</span>
                 <span>{row.intake.name}</span>
                 <Status value={row.status} />
@@ -113,26 +121,38 @@ export default function Dashboard({
                     year: "numeric",
                   })}
                 </span>
-                <Arrow />
-              </Link>
+                <div
+                  className="row-actions"
+                  role="group"
+                  aria-label={
+                    "Actions for " + row.firstName + " " + row.lastName
+                  }
+                >
+                  <Link prefetch={false} href={base + "/" + row.id}>
+                    View
+                  </Link>
+                  <Link prefetch={false} href={base + "/" + row.id + "/edit"}>
+                    Edit
+                  </Link>
+                  {admin && (
+                    <button onClick={() => setDeleting(row)}>Delete</button>
+                  )}
+                </div>
+              </div>
             ))}
           </div>
         )}
-        {data && (page > 1 || data.total > data.pageSize) && (
-          <div className="bar pagination">
-            <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-              <Arrow back /> Previous
-            </button>{" "}
-            Page {page}{" "}
-            <button
-              disabled={page * data.pageSize >= data.total}
-              onClick={() => setPage(page + 1)}
-            >
-              Next <Arrow />
-            </button>
-          </div>
+        {data && (
+          <Pagination
+            page={page}
+            pages={Math.ceil(data.total / data.pageSize)}
+            onChange={setPage}
+          />
         )}
       </section>
+      {deleting && (
+        <DeleteDialog row={deleting} close={() => setDeleting(undefined)} />
+      )}
     </>
   );
 }

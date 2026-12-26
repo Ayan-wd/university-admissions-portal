@@ -66,7 +66,7 @@ test("admin review and deletion are reflected in the owning agent portal", async
   const admin = await page();
   const adminPath = "/admin/applications/" + row.id;
   const agentPath = "/agent/applications/" + row.id;
-  const link = (p, id) => p.locator('a[href="' + id + '"]');
+  const link = (p, id) => p.locator('.line > a[href="' + id + '"]');
   const button = (name) => admin.getByRole("button", { name, exact: true });
   const text = (p, value) => p.getByText(value, { exact: true }).waitFor();
   await other.agent.goto(agentPath);
@@ -90,7 +90,15 @@ test("admin review and deletion are reflected in the owning agent portal", async
   const otherPath = "/admin/applications/" + other.row.id;
   assert.match(await link(admin, adminPath).innerText(), /Agent · Alex/);
   assert.match(await link(admin, otherPath).innerText(), /Agent · Casey/);
-  await link(admin, adminPath).click();
+  const actions = admin.getByRole("group", {
+    name: "Actions for Alex " + suffix,
+  });
+  await actions.getByRole("button", { name: "Delete" }).click();
+  await admin
+    .getByRole("dialog")
+    .getByRole("button", { name: "Cancel" })
+    .click();
+  await actions.getByRole("link", { name: "View" }).click();
   await admin.getByRole("link", { name: "Edit application" }).click();
   await admin.getByLabel("Previous qualification").fill("Updated diploma");
   await button("Save changes").click();

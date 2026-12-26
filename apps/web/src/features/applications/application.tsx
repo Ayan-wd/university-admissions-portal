@@ -1,4 +1,6 @@
 "use client";
+import Skeleton from "./skeleton";
+import { useRouter } from "next/navigation";
 import Arrow from "../../components/arrow";
 import Link from "next/link";
 import { useResource } from "../../lib/api";
@@ -18,6 +20,7 @@ export default function ApplicationScreen({
   edit?: boolean;
   notice?: string;
 }) {
+  const router = useRouter();
   const base = applicationsPath(admin);
   const catalog = useResource<Catalog>("catalog");
   const item = useResource<Application>(
@@ -47,7 +50,12 @@ export default function ApplicationScreen({
       </>
     );
   if (!catalog.data || (id && !row))
-    return <p role="status">Loading application…</p>;
+    return (
+      <>
+        {link}
+        <Skeleton />
+      </>
+    );
   if (!row || edit)
     return (
       <>
@@ -58,7 +66,7 @@ export default function ApplicationScreen({
           catalog={catalog.data}
           cancelHref={back}
           onSaved={(saved) =>
-            window.location.replace(
+            router.replace(
               base + "/" + saved.id + "?saved=" + (edit ? "edited" : "created"),
             )
           }

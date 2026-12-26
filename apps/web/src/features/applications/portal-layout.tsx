@@ -1,4 +1,5 @@
 "use client";
+import Skeleton from "./skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import Brand from "../../components/brand";
@@ -23,7 +24,7 @@ export default function PortalLayout({
             {error.message} <a href="">Retry</a>
           </p>
         ) : (
-          <p role="status">Checking session…</p>
+          <Skeleton />
         )}
       </main>
     );

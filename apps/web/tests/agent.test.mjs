@@ -91,6 +91,61 @@ test("agent signup, submission, editing, conflict and sign-out", async (t) => {
   );
   await button("Cancel").click();
   await text("Sam Revised");
+  const original = await (
+    await page.request.get("/api" + detail.replace("/agent", ""))
+  ).json();
+  const {
+    firstName,
+    email: studentEmail,
+    phone: studentPhone,
+    dateOfBirth,
+    programId,
+    intakeId,
+    previousQualification,
+  } = original;
+  for (let i = 0; i < 20; i++) {
+    const response = await page.request.post("/api/applications", {
+      headers: { origin: new URL(page.url()).origin },
+      data: {
+        firstName,
+        lastName: "Sample " + i,
+        email: studentEmail,
+        phone: studentPhone,
+        dateOfBirth,
+        programId,
+        intakeId,
+        previousQualification,
+      },
+    });
+    assert.equal(response.status(), 201);
+  }
+  await page.getByRole("link", { name: /My applications/ }).click();
+  const pending = Promise.withResolvers();
+  await page.route("**/api/applications?page=2", async (route) => {
+    await pending.promise;
+    await route.continue();
+  });
+  await button("Next").click();
+  try {
+    await page.getByText("Loading applications", { exact: true }).waitFor();
+  } finally {
+    pending.resolve();
+  }
+  const current = page.locator('nav [aria-current="page"]');
+  await current.filter({ hasText: "2" }).waitFor();
+  assert.ok(await button("Next").isDisabled());
+  assert.equal(await page.locator(".row-actions").count(), 1);
+  assert.equal(await page.locator(".row-actions button").count(), 0);
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await button("Previous").click();
+  await current.filter({ hasText: "1" }).waitFor();
+  assert.ok(await button("Previous").isDisabled());
+  await button("Page 2").click();
+  await current.filter({ hasText: "2" }).waitFor();
   await button("Sign out").click();
   await text("You’re signed out.");
   await page.goto(detail);
