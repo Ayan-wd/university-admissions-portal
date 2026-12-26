@@ -9,7 +9,7 @@ export default defineConfig([
     settings: { next: { rootDir: "apps/web/" } },
   },
   {
-    files: ["apps/**/*.ts", "apps/**/*.tsx"],
+    files: ["apps/**/*.ts", "apps/**/*.tsx", "apps/api/**/*.mjs"],
     extends: [ts.configs.recommended],
   },
 ]);

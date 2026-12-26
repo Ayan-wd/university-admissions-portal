@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  AGENT
+}
+
+enum ReviewStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  name         String        @db.VarChar(120)
+  email        String        @unique @db.VarChar(254)
+  passwordHash String
+  role         Role
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+  applications Application[]
+  sessions     Session[]
+}
+
+model Program {
+  id           Int           @id @default(autoincrement())
+  code         String        @unique
+  name         String
+  applications Application[]
+}
+
+model Intake {
+  id           Int           @id @default(autoincrement())
+  code         String        @unique
+  name         String
+  applications Application[]
+}
+
+model Application {
+  id                    String       @id @default(uuid()) @db.Uuid
+  agentId               String       @db.Uuid
+  agent                 User         @relation(fields: [agentId], references: [id])
+  programId             Int
+  program               Program      @relation(fields: [programId], references: [id])
+  intakeId              Int
+  intake                Intake       @relation(fields: [intakeId], references: [id])
+  firstName             String       @db.VarChar(100)
+  lastName              String       @db.VarChar(100)
+  email                 String       @db.VarChar(254)
+  phone                 String?      @db.VarChar(32)
+  dateOfBirth           DateTime     @db.Date
+  previousQualification String       @db.VarChar(200)
+  notes                 String?      @db.VarChar(2000)
+  status                ReviewStatus @default(SUBMITTED)
+  version               Int          @default(1)
+  createdAt             DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime     @updatedAt @db.Timestamptz(3)
+
+  @@index([agentId, createdAt, id])
+  @@index([createdAt, id])
+}
+
+model Session {
+  tokenDigest String   @id
+  userId      String   @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+}

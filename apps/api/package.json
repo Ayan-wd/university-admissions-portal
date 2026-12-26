@@ -6,12 +6,19 @@
     "dev": "npm run build && npm start",
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/local.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "node --env-file-if-exists=.env prisma/seed.mjs",
+    "test:db": "node --env-file-if-exists=.env --test tests/database.test.mjs"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "express": "^5"
   },
   "devDependencies": {
-    "@types/express": "^5"
+    "@types/express": "^5",
+    "prisma": "^6.19.3"
   }
 }
