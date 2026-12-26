@@ -95,3 +95,21 @@ The script runs `EXPLAIN (ANALYZE, BUFFERS)` on a temporary copy of the same row
 Both indexes removed the explicit sort. This run does not establish a benefit for extra status indexes or caching. The API reuses one Prisma client per process, defaulting to five connections unless the URL supplies a limit. A sample from `pg_stat_activity` during each ten-request burst showed five open connections. Budget the per-process limit across replicas against the database connection allowance.
 
 Request logs contain the HTTP method, route template, response status and elapsed milliseconds. Query events are enabled only for the benchmark. To run browser checks on an alternate local port, set `TEST_WEB_PORT` to that port and match the API's `WEB_ORIGIN`.
+
+## Hosted demo release
+
+Use a dedicated Supabase project for synthetic data only. The Mumbai demo uses two PostgreSQL login roles. Keep their passwords in a secret manager. Never upload local environment files as deployment sources.
+
+1. Give the migration role usage and create privileges on the public schema. In a release shell set both `DIRECT_URL` and `DATABASE_URL` to its TLS session pooler URL on port 5432. Run `npm run db:deploy -w api` and `npm run db:seed -w api`. The seed inserts three programs and two intakes and skips duplicate codes.
+2. Revoke table access from PUBLIC, anon and authenticated before adding accounts. Grant the runtime role schema usage, read access to Program and Intake, select and insert on User, select/insert/delete on Session and select/insert/update/delete on AuthLimit and Application. Keep migration history and schema creation private. Recheck grants after schema changes.
+3. Switch to the runtime role on the transaction pooler (port 6543) with `sslmode=require&pgbouncer=true&connection_limit=3`. Unset `DIRECT_URL`. Use the admin command above, then sign up two agents and submit one synthetic application per agent. The Mumbai database has both checked-in migrations, one administrator and the two sample records.
+4. In Vercel Hobby, connect the same private repository to two projects with Node 22 and access to files outside each app root for the workspace lockfile. For Express use `apps/api`, generate Prisma Client before building, and serve the default export in `src/app.ts`. Set only the runtime `DATABASE_URL` as a sensitive production variable and set `WEB_ORIGIN` to the exact HTTPS web origin without a trailing slash.
+5. For Next.js use `apps/web` and override the install command with `cd ../.. && npm ci --include=dev` so Next.js can resolve the root TypeScript dependencies. Set production `API_ORIGIN` to the stable HTTPS API origin. Rebuild after origin changes. Leave authenticated previews disabled. Check `/api/health` directly and through the web origin, then follow the [review guide](RECRUITER.md) in isolated browser sessions. Verify the session cookie is host-only, Secure, HttpOnly and SameSite=Lax, and that logout invalidates it.
+
+Keep database integration tests and benchmarks on disposable local databases. Share temporary demo credentials privately and retire the accounts after review.
+
+### Verified release
+
+Both Vercel projects build [d046dbb](https://github.com/Ayan-wd/university-admissions-portal/commit/d046dbbb3cd588e4a9a95e53880023fe9c7093e0) from the private repository’s `master` branch. The [Express health endpoint](https://university-admissions-api-ayan-wd.vercel.app/api/health) and the [Next.js proxy](https://university-admissions-web-ayan-wd.vercel.app/api/health) both returned HTTP 200 with `{"status":"ok"}`. A future push to master can trigger both deployments. Apply compatible database migrations separately before releasing dependent code.
+
+The live Chrome check passed on 27 December 2026 (Pakistan time). It verified signup, role-specific login, a Secure, HttpOnly, host-only SameSite=Lax session cookie, cross-agent denial (404), admin edits and status visibility after reload, cancellation and confirmed deletion, and a 401 after sign-out. The temporary records and test accounts were removed.
