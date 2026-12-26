@@ -45,3 +45,11 @@ Only operators with database access should provision administrators. From the re
 The API ignores forwarded addresses by default. Set `TRUSTED_PROXY` only to the addresses or CIDRs of known reverse proxies that sanitize forwarding headers. Until configured, requests through the same proxy share its IP limit. Before deployment verify the proxy chain and client addresses. PostgreSQL enforces 15-minute windows of 10 signup attempts per IP, 40 logins per IP and 10 logins per normalized account across both roles.
 
 After applying migrations, run `npm run test:auth -w api` against a disposable test database. The suite creates temporary accounts and exercises login, session expiry, logout and rate limits.
+
+## Application API
+
+Signed-in users can fetch program and intake options from `GET /api/catalog`. `GET /api/applications` returns `items`, `total`, `page` and `pageSize` for the caller's scope. Pages start at 1 and contain 20 rows by default, up to 50. Filter by a single `status` enum value.
+
+Agents create records with `POST /api/applications`. Send dates of birth as `YYYY-MM-DD`. Fetch a record at `GET /api/applications/:id`. To edit, PATCH the same URL with changed applicant fields and the current `version`. Admins can PATCH `/:id/status` under the same collection with only `status` and `version`, or DELETE the record. On HTTP 409, preserve unsaved input and reload the record before retrying.
+
+Run `npm run test:applications -w api` against a disposable migrated and seeded database to check permissions, validation, pagination and concurrent edits.

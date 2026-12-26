@@ -30,4 +30,5 @@ jobs:
       - run: npm run db:seed -w api
       - run: npm run test:db -w api
       - run: npm run test:auth -w api
+      - run: npm run test:applications -w api
       - run: npm run build
