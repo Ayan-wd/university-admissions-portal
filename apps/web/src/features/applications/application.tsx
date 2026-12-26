@@ -1,4 +1,5 @@
 "use client";
+import Arrow from "../../components/arrow";
 import Link from "next/link";
 import { useResource } from "../../lib/api";
 import Review from "./review";
@@ -27,7 +28,7 @@ export default function ApplicationScreen({
   const back = edit ? base + "/" + id : base;
   const link = (
     <Link className="back" href={back}>
-      ←{" "}
+      <Arrow back />{" "}
       {edit
         ? "Application details"
         : admin

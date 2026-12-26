@@ -88,6 +88,9 @@ test("application permissions, filtering, validation and concurrent writes", asy
     { createdAt: "x" },
     { firstName: " " },
     { email: "invalid" },
+    { phone: undefined },
+    { phone: null },
+    { phone: "  " },
     { phone: "abc" },
     { notes: "a".repeat(2001) },
     { dateOfBirth: "2001-02-29" },
@@ -108,6 +111,7 @@ test("application permissions, filtering, validation and concurrent writes", asy
   assert.equal(row.status, "SUBMITTED");
   assert.equal(row.version, 1);
   const path = "/" + row.id;
+  await call(a, "PATCH", path, 400, { version: 1, phone: "" });
   const other = await call(b, "POST", "", 201, form);
   await call(null, "GET", path, 401);
   await call(b, "GET", path, 404);

@@ -9,12 +9,10 @@ export const details = z.strictObject({
   firstName: text(100),
   lastName: text(100),
   email: text(254).email(),
-  phone: z
-    .string()
-    .trim()
-    .max(32)
-    .regex(/^$|^(?=.*[0-9])\+?[0-9 ().-]+$/)
-    .nullish(),
+  phone: text(32).regex(
+    /^(?=.*[0-9])\+?[0-9 ().-]+$/,
+    "Enter a valid phone number.",
+  ),
   dateOfBirth: z.iso
     .date()
     .refine(

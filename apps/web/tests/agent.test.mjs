@@ -45,7 +45,10 @@ test("agent signup, submission, editing, conflict and sign-out", async (t) => {
   await field("Program").selectOption({ index: 1 });
   await field("Intake").selectOption({ index: 1 });
   await field("Previous qualification").fill("Diploma");
-  await page.locator("input[name=phone]").fill("abc");
+  const phone = field("Phone number");
+  await button("Submit application").click();
+  assert.ok(await phone.evaluate((input) => input.validity.valueMissing));
+  await phone.fill("abc");
   await button("Submit application").click();
   await page.locator("form").getByRole("alert").waitFor();
   assert.equal(await field("First name").inputValue(), "Sam");

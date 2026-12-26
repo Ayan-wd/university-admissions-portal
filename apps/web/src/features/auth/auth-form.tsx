@@ -1,4 +1,5 @@
 "use client";
+import Arrow from "../../components/arrow";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { api, failure } from "../../lib/api";
@@ -94,12 +95,12 @@ export default function AuthForm({
           )}
           {signup && (
             <label>
-              Full name
+              <span>Full name</span>
               <input name="name" autoComplete="name" required maxLength={120} />
             </label>
           )}
           <label>
-            Email address
+            <span>Email address</span>
             <input
               type="email"
               name="email"
@@ -134,7 +135,7 @@ export default function AuthForm({
           </div>
           {signup && (
             <label>
-              Confirm password
+              <span>Confirm password</span>
               <input
                 type="password"
                 name="confirmation"
@@ -146,7 +147,7 @@ export default function AuthForm({
           {error && <p role="alert">{error}</p>}
           <button className="primary" disabled={!ready || busy}>
             {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}{" "}
-            <span aria-hidden="true">→</span>
+            <Arrow />
           </button>
           {!admin && (
             <p className="text-center muted">

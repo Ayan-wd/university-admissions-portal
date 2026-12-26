@@ -1,4 +1,5 @@
 "use client";
+import Arrow from "../../components/arrow";
 import Link from "next/link";
 import { useState } from "react";
 import { useResource } from "../../lib/api";
@@ -112,7 +113,7 @@ export default function Dashboard({
                     year: "numeric",
                   })}
                 </span>
-                <span aria-hidden="true">→</span>
+                <Arrow />
               </Link>
             ))}
           </div>
@@ -120,14 +121,14 @@ export default function Dashboard({
         {data && (page > 1 || data.total > data.pageSize) && (
           <div className="bar pagination">
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-              Previous
+              <Arrow back /> Previous
             </button>{" "}
             Page {page}{" "}
             <button
               disabled={page * data.pageSize >= data.total}
               onClick={() => setPage(page + 1)}
             >
-              Next
+              Next <Arrow />
             </button>
           </div>
         )}

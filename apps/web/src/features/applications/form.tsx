@@ -92,9 +92,11 @@ export default function ApplicationForm({
           )}
           {field(
             "phone",
-            "Phone (optional)",
+            "Phone number",
             <input
               type="tel"
+              required
+              autoComplete="tel"
               id="phone"
               name="phone"
               maxLength={32}

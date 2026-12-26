@@ -49,6 +49,7 @@ test("admin review and deletion are reflected in the owning agent portal", async
       "applications",
       {
         firstName: name,
+        phone: "+1 202 555 0100",
         lastName: suffix,
         email: "student@example.invalid",
         dateOfBirth: "2002-03-04",

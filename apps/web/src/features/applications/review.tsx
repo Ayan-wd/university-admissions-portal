@@ -55,7 +55,7 @@ export default function Review({ row }: { row: Application }) {
           </button>
         </div>
         <button
-          className="danger"
+          className="primary danger"
           disabled={busy}
           onClick={() => dialog.current?.showModal()}
         >
