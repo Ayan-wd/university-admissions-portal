@@ -59,3 +59,9 @@ Run `npm run test:applications -w api` against a disposable migrated and seeded 
 Open <http://localhost:3000/agent/signup> to register or <http://localhost:3000/agent/login> to sign in. The site root opens agent sign-in. From **My applications**, filter by review status, select a student to view or edit their record, or choose **New application**.
 
 For the browser regression, start both apps with the default ports and a disposable migrated and seeded database. Run `npm run test:agent -w web` from the root with Google Chrome installed. The test uses headless Chrome, creates a synthetic agent and application, and leaves them in the test database. Each run counts toward local signup limits.
+
+## Admin portal
+
+Use [Admin sign-in](http://localhost:3000/admin/login) with an operator-provisioned account. **All applications** lists the submitting agent under each student. Open a record to edit details, update its review status, or confirm permanent deletion. Cancel or press Escape to dismiss the confirmation.
+
+With both servers running on their default ports, run `npm run test:admin -w web` using Google Chrome and the same disposable database as the API. Build the API first. The test provisions a synthetic administrator using the API operator command and creates two agent accounts and applications. It deletes one test application and leaves the other records in the test database.

@@ -1,19 +1,23 @@
 "use client";
 import Link from "next/link";
 import { useResource } from "../../lib/api";
-import { base, type Catalog, type Application } from "./model";
+import Review from "./review";
+import { applicationsPath, type Catalog, type Application } from "./model";
 import ApplicationForm from "./form";
 import Status from "./status";
 
 export default function ApplicationScreen({
   id,
+  admin = false,
   edit = false,
   notice,
 }: {
   id?: string;
+  admin?: boolean;
   edit?: boolean;
   notice?: string;
 }) {
+  const base = applicationsPath(admin);
   const catalog = useResource<Catalog>("catalog");
   const item = useResource<Application>(
     id ? "applications/" + encodeURIComponent(id) : "",
@@ -23,7 +27,12 @@ export default function ApplicationScreen({
   const back = edit ? base + "/" + id : base;
   const link = (
     <Link className="back" href={back}>
-      ← {edit ? "Application details" : "My applications"}
+      ←{" "}
+      {edit
+        ? "Application details"
+        : admin
+          ? "All applications"
+          : "My applications"}
     </Link>
   );
   if (error)
@@ -84,6 +93,7 @@ export default function ApplicationScreen({
           Edit application
         </Link>
       </div>
+      {admin && <Review row={row} />}
       <section className="panel sheet">
         <h2>Application details</h2>
         <dl className="fields">

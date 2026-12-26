@@ -1,4 +1,4 @@
-export default function Brand() {
+export default function Brand({ admin = false }: { admin?: boolean }) {
   return (
     <div className="brand">
       <svg
@@ -14,7 +14,7 @@ export default function Brand() {
         <path d="M9 13L20 7L31 13ZM9 27H31M13 15V25M20 15V25M27 15V25M16 31L20 34L24 31" />
       </svg>
       <span>
-        University Admissions<small>Agent portal</small>
+        University Admissions<small>{admin ? "Admin" : "Agent"} portal</small>
       </span>
     </div>
   );

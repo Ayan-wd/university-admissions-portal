@@ -6,7 +6,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:agent": "node --test tests/agent.test.mjs"
+    "test:agent": "node --test tests/agent.test.mjs",
+    "test:admin": "node --test tests/admin.test.mjs"
   },
   "dependencies": {
     "next": "^16",

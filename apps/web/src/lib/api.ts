@@ -23,7 +23,11 @@ export async function api<T>(
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (response.status === 401 && !path.endsWith("/login"))
-    window.location.replace("/agent/login?expired=1");
+    window.location.replace(
+      window.location.pathname.startsWith("/admin/")
+        ? "/admin/login?expired=1"
+        : "/agent/login?expired=1",
+    );
   if (!response.ok || !data)
     throw new ApiError(
       data?.message ?? "The portal is unavailable. Please try again.",

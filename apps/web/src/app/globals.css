@@ -391,3 +391,27 @@ dd {
     padding: 17px;
   }
 }
+dialog {
+  margin: auto;
+  width: min(92%, 460px);
+  padding: 28px;
+  border-radius: 14px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #08293299;
+}
+.danger {
+  color: #9c302a;
+}
+.primary.danger {
+  color: white;
+  background: #9c302a;
+}
+.primary.danger:hover {
+  background: #792119;
+}
+.primary:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}

@@ -1,4 +1,5 @@
-export const base = "/agent/applications";
+export const applicationsPath = (admin: boolean) =>
+  admin ? "/admin/applications" : "/agent/applications";
 export const statuses = {
   SUBMITTED: "Submitted",
   UNDER_REVIEW: "Under review",
@@ -16,6 +17,7 @@ export type Summary = {
   version: number;
 };
 export type Row = Summary & {
+  agent?: { name: string };
   program: { name: string };
   intake: { name: string };
 };

@@ -6,9 +6,11 @@ import Brand from "../../components/brand";
 import Campus from "./campus";
 
 export default function AuthForm({
+  admin = false,
   signup = false,
   notice,
 }: {
+  admin?: boolean;
   signup?: boolean;
   notice?: string;
 }) {
@@ -23,7 +25,7 @@ export default function AuthForm({
   return (
     <main className="auth">
       <aside>
-        <Brand />
+        <Brand admin={admin} />
         <div className="intro">
           <p className="eyebrow">Admissions office</p>
           <h2>
@@ -47,7 +49,9 @@ export default function AuthForm({
             setError("");
             try {
               await api(
-                "auth/agents/" + (signup ? "signup" : "login"),
+                admin
+                  ? "auth/admin/login"
+                  : "auth/agents/" + (signup ? "signup" : "login"),
                 "POST",
                 {
                   email: data.get("email"),
@@ -56,7 +60,11 @@ export default function AuthForm({
                 },
               );
               window.location.assign(
-                signup ? "/agent/login?registered=1" : "/agent/applications",
+                signup
+                  ? "/agent/login?registered=1"
+                  : admin
+                    ? "/admin/applications"
+                    : "/agent/applications",
               );
             } catch (e) {
               setBusy(false);
@@ -64,12 +72,20 @@ export default function AuthForm({
             }
           }}
         >
-          <p className="eyebrow">Agent portal</p>
-          <h1>{signup ? "Create an account" : "Agent sign-in"}</h1>
+          <p className="eyebrow">{admin ? "Admin" : "Agent"} portal</p>
+          <h1>
+            {signup
+              ? "Create an account"
+              : admin
+                ? "Admin sign-in"
+                : "Agent sign-in"}
+          </h1>
           <p className="muted">
             {signup
               ? "Register to submit applications for your students."
-              : "Sign in to manage your students’ applications."}
+              : admin
+                ? "Sign in to review student applications."
+                : "Sign in to manage your students’ applications."}
           </p>
           {notice && !error && (
             <p className="notice" role="status">
@@ -132,12 +148,22 @@ export default function AuthForm({
             {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}{" "}
             <span aria-hidden="true">→</span>
           </button>
-          <p className="text-center muted">
-            {signup ? "Already registered? " : "New agent? "}
-            <Link href={signup ? "/agent/login" : "/agent/signup"}>
-              {signup ? "Sign in" : "Create an account"}
+          {!admin && (
+            <p className="text-center muted">
+              {signup ? "Already registered? " : "New agent? "}
+              <Link href={signup ? "/agent/login" : "/agent/signup"}>
+                {signup ? "Sign in" : "Create an account"}
+              </Link>
+            </p>
+          )}
+          {!signup && (
+            <Link
+              className="text-center"
+              href={admin ? "/agent/login" : "/admin/login"}
+            >
+              {admin ? "Agent sign-in" : "Admin sign-in"}
             </Link>
-          </p>
+          )}
         </form>
       </section>
     </main>
