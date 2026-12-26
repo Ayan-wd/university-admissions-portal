@@ -1,0 +1,25 @@
+{
+  "name": "university-admissions",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "lint": "eslint apps --max-warnings 0",
+    "typecheck": "npm run typecheck --workspaces",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm run format:check",
+    "build": "npm run build --workspaces"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "eslint": "^9",
+    "eslint-config-next": "^16",
+    "typescript-eslint": "^8",
+    "typescript": "^5.9",
+    "prettier": "^3"
+  }
+}
