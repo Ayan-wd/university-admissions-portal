@@ -27,3 +27,21 @@ npm run test:db -w api
 The seed adds three demo programs and two 2027 intakes. Existing codes and names are preserved on repeat runs. Run integration tests only on disposable development or CI databases.
 
 For schema changes, run `npm run db:migrate -w api -- --name describe_change` with a development role that can create a shadow database. Review the generated SQL, including custom checks for normalized user email and positive application versions. Use `db:deploy` for reviewed migrations in a separate release step.
+
+## Authentication
+
+Set the API's `WEB_ORIGIN` to the exact browser origin without a trailing slash (local default `http://localhost:3000`). Production requires an explicit origin. Use HTTPS for secure cookies. Sessions expire after eight hours. Send browser requests through the web app's relative `/api/auth` routes.
+
+Only operators with database access should provision administrators. From the repository root in Bash, use the hidden prompt below. Replace the example name and email. The command refuses existing accounts, including agents. Passwords must be 12–256 characters.
+
+```bash
+(
+  IFS= read -rs -p 'Admin password: ' password || exit 1
+  printf '\n'
+  printf '%s' "$password" | npm run --silent admin:create -w api -- "Demo Admin" "admin@example.invalid"
+)
+```
+
+The API ignores forwarded addresses by default. Set `TRUSTED_PROXY` only to the addresses or CIDRs of known reverse proxies that sanitize forwarding headers. Until configured, requests through the same proxy share its IP limit. Before deployment verify the proxy chain and client addresses. PostgreSQL enforces 15-minute windows of 10 signup attempts per IP, 40 logins per IP and 10 logins per normalized account across both roles.
+
+After applying migrations, run `npm run test:auth -w api` against a disposable test database. The suite creates temporary accounts and exercises login, session expiry, logout and rate limits.

@@ -11,11 +11,16 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "node --env-file-if-exists=.env prisma/seed.mjs",
-    "test:db": "node --env-file-if-exists=.env --test tests/database.test.mjs"
+    "test:db": "node --env-file-if-exists=.env --test tests/database.test.mjs",
+    "admin:create": "npm run build && node --env-file-if-exists=.env scripts/create-admin.mjs",
+    "test:auth": "npm run build && node --env-file-if-exists=.env --test tests/auth.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
-    "express": "^5"
+    "argon2": "^0.45.3",
+    "cookie": "^1.1.1",
+    "express": "^5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5",
