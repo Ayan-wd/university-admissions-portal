@@ -7,7 +7,7 @@ test("agent signup, submission, editing, conflict and sign-out", async (t) => {
   const browser = await chromium.launch({ channel: "chrome" });
   t.after(() => browser.close());
   const context = await browser.newContext({
-    baseURL: "http://localhost:3000",
+    baseURL: `http://localhost:${Number(process.env.TEST_WEB_PORT ?? 3000)}`,
   });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);

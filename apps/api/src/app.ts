@@ -5,6 +5,21 @@ import { checkOrigin, requireSession } from "./modules/auth/session.js";
 import type { ErrorRequestHandler } from "express";
 import express from "express";
 const app = express();
+app.use((req, res, next) => {
+  const start = performance.now();
+  res.once("finish", () => {
+    const route = req.route?.path;
+    console.info(
+      JSON.stringify({
+        method: req.method,
+        route: route ? req.baseUrl + route : "unmatched",
+        status: res.statusCode,
+        ms: Number((performance.now() - start).toFixed(2)),
+      }),
+    );
+  });
+  next();
+});
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok" });
 });

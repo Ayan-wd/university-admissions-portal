@@ -14,7 +14,8 @@
     "test:db": "node --env-file-if-exists=.env --test tests/database.test.mjs",
     "admin:create": "npm run build && node --env-file-if-exists=.env scripts/create-admin.mjs",
     "test:auth": "npm run build && node --env-file-if-exists=.env --test tests/auth.test.mjs",
-    "test:applications": "npm run build && node --env-file-if-exists=.env --test tests/applications.test.mjs"
+    "test:applications": "npm run build && node --env-file-if-exists=.env --test tests/applications.test.mjs",
+    "benchmark": "npm run build && node scripts/benchmark.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

@@ -65,3 +65,33 @@ For the browser regression, start both apps with the default ports and a disposa
 Use [Admin sign-in](http://localhost:3000/admin/login) with an operator-provisioned account. **All applications** lists the submitting agent under each student. Open a record to edit details, update its review status, or confirm permanent deletion. Cancel or press Escape to dismiss the confirmation.
 
 With both servers running on their default ports, run `npm run test:admin -w web` using Google Chrome and the same disposable database as the API. Build the API first. The test provisions a synthetic administrator using the API operator command and creates two agent accounts and applications. It deletes one test application and leaves the other records in the test database.
+
+## Application list benchmark
+
+Run `npm run benchmark -w api` with a dedicated PostgreSQL database named `admissions_bench` on `127.0.0.1`. Export `DATABASE_URL` with only `?connection_limit=5` in the query string and set `DIRECT_URL` to the same database. Run the migration and catalog seed commands above first. Use an empty database with no other clients. The script starts Express on a temporary loopback port and removes its synthetic rows on completion. Run this separately from CI because timings vary by host.
+
+### Local results
+
+Measured on PostgreSQL 14.24, Node 22.22.1 and Prisma 6.19.3. The dataset contained 20,000 synthetic applications across 100 agents, 3 programs, 2 intakes and 4 statuses. Each agent owned 200 records. For each role and first-page size, the script sent 5 warmups followed by 50 sequential authenticated HTTP requests with no status filter. HTTP timing includes reading the JSON response from Express over loopback. It excludes Next.js, browser rendering and hosted network latency.
+
+| Role  | Rows | JSON bytes | SELECTs | HTTP median / p95 (ms) | Summed SELECT median / p95 (ms) |
+| ----- | ---: | ---------: | ------: | ---------------------: | ------------------------------: |
+| Admin |   10 |      3,061 |       7 |           7.14 / 11.19 |                           1 / 2 |
+| Admin |   50 |     15,140 |       7 |          10.24 / 13.15 |                           2 / 2 |
+| Agent |   10 |      2,779 |       6 |            6.77 / 8.44 |                           0 / 0 |
+| Agent |   50 |     13,748 |       6 |            7.26 / 9.29 |                           0 / 0 |
+
+Prisma query events recorded two authentication reads, one page read and one total count per request. Programs and intakes took two batched reads. Admin lists used one additional read for submitting agents. The counts stayed constant at both page sizes. Three transaction-control statements bring the totals to 10 statements for admins and 9 for agents. Prisma reports whole milliseconds per statement, so sub-millisecond reads can register as zero. The test asserts query counts and row counts without enforcing a time threshold.
+
+### PostgreSQL plans
+
+The script runs `EXPLAIN (ANALYZE, BUFFERS)` on a temporary copy of the same rows, first without indexes and then with copies of the two existing list indexes. Each query selects the newest 50 rows ordered by creation time and ID descending. The agent query also filters by owner. These are single page-query measurements with temporary-table buffers, excluding counts and relation reads.
+
+| Scope | Before                                                                                | With the existing B-tree                                                   |
+| ----- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Admin | Sequential scan of 20,000 rows, top-N heapsort, 385 local hits, 6.716 ms              | Backward scan on `(createdAt, id)`, 2 hits and 2 reads, 0.026 ms           |
+| Agent | Sequential scan of 20,000 rows, 200 matches, top-N heapsort, 385 local hits, 1.114 ms | Backward scan on `(agentId, createdAt, id)`, 50 hits and 3 reads, 0.041 ms |
+
+Both indexes removed the explicit sort. This run does not establish a benefit for extra status indexes or caching. The API reuses one Prisma client per process, defaulting to five connections unless the URL supplies a limit. A sample from `pg_stat_activity` during each ten-request burst showed five open connections. Budget the per-process limit across replicas against the database connection allowance.
+
+Request logs contain the HTTP method, route template, response status and elapsed milliseconds. Query events are enabled only for the benchmark. To run browser checks on an alternate local port, set `TEST_WEB_PORT` to that port and match the API's `WEB_ORIGIN`.

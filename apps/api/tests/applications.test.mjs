@@ -202,3 +202,23 @@ test("application permissions, filtering, validation and concurrent writes", asy
     ),
   );
 });
+
+test("request logs contain only timing, method, status and route template", async (t) => {
+  const log = t.mock.method(console, "info", () => {});
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const response = await fetch(
+    "http://127.0.0.1:" + server.address().port + "/api/health?name=synthetic",
+    { headers: { cookie: "example=synthetic" } },
+  );
+  assert.equal(response.status, 200);
+  const entry = JSON.parse(log.mock.calls[0].arguments[0]);
+  assert.ok(entry.ms >= 0);
+  assert.deepEqual(entry, {
+    method: "GET",
+    route: "/api/health",
+    status: 200,
+    ms: entry.ms,
+  });
+});

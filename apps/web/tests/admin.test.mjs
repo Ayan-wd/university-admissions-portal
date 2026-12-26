@@ -5,7 +5,7 @@ import test from "node:test";
 import { chromium } from "playwright";
 
 test("admin review and deletion are reflected in the owning agent portal", async (t) => {
-  const baseURL = "http://localhost:3000";
+  const baseURL = `http://localhost:${Number(process.env.TEST_WEB_PORT ?? 3000)}`;
   const password = randomUUID();
   const suffix = randomUUID().slice(0, 8);
   const email = "admin-" + suffix + "@example.invalid";
