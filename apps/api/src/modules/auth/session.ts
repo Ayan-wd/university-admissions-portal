@@ -1,3 +1,4 @@
+import type { User } from "@prisma/client";
 import { createHash, randomBytes } from "node:crypto";
 import { parseCookie } from "cookie";
 import type { Request, Response, NextFunction, CookieOptions } from "express";
@@ -54,19 +55,19 @@ export async function requireSession(
   next: NextFunction,
 ) {
   const tokenDigest = currentDigest(req);
-  const session =
-    tokenDigest &&
-    (await db.session.findUnique({
-      where: { tokenDigest, expiresAt: { gt: new Date() } },
-      select: { user: { select: { id: true, name: true, role: true } } },
-    }));
-  if (!session) {
+  const [user] = tokenDigest
+    ? await db.$queryRaw<Pick<User, "id" | "name" | "role">[]>`
+      SELECT u.id, u.name, u.role
+      FROM "Session" s JOIN "User" u ON u.id = s."userId"
+      WHERE s."tokenDigest" = ${tokenDigest} AND s."expiresAt" > now()`
+    : [];
+  if (!user) {
     res
       .status(401)
       .json({ code: "UNAUTHENTICATED", message: "Sign in to continue." });
     return;
   }
-  res.locals.user = session.user;
+  res.locals.user = user;
   next();
 }
 

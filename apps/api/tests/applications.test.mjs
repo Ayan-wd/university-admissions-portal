@@ -147,6 +147,9 @@ test("application permissions, filtering, validation and concurrent writes", asy
   const list = await call(a, "GET", "", 200);
   assert.equal(list.total, 1);
   assert.equal(list.pageSize, 20);
+  const emptyPage = await call(a, "GET", "?page=2&status=SUBMITTED", 200);
+  assert.equal(emptyPage.total, 1);
+  assert.deepEqual(emptyPage.items, []);
   assert.equal(list.items[0].id, row.id);
   assert.equal(list.items[0].updatedAt, row.updatedAt);
   assert.ok(!("email" in list.items[0]));

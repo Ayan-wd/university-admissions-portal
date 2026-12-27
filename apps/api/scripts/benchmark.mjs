@@ -101,21 +101,14 @@ async function measure(user) {
       const result = await list(headers, size);
       times.push(result.ms);
       bytes = result.bytes;
-      const reads = queries.filter((q) => q.query.startsWith("SELECT"));
-      const count = reads.filter((q) => q.query.includes("COUNT(")).length;
-      const auth = reads.findIndex((q) =>
-        q.query.includes('FROM "public"."Application"'),
+      const reads = queries.filter((q) =>
+        q.query.trimStart().startsWith("SELECT"),
       );
-      assert.equal(auth, 2);
-      assert.equal(count, 1);
-      const counts = {
-        auth,
-        list: 1,
-        relations: reads.length - auth - count - 1,
-        count,
-        other: queries.length - reads.length,
-      };
-      assert.equal(counts.relations, user.role === "ADMIN" ? 3 : 2);
+      assert.equal(reads.length, 2);
+      assert.match(reads[0].query, /FROM "Session"/);
+      assert.match(reads[1].query, /COUNT\(\*\)/);
+      assert.match(reads[1].query, /FROM "Application"/);
+      const counts = { auth: 1, list: 1, other: queries.length - reads.length };
       baseline ??= counts;
       assert.deepEqual(counts, baseline);
       sql.push(reads.reduce((sum, q) => sum + q.duration, 0));

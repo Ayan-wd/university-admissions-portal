@@ -48,32 +48,37 @@ applications.get("/", async (req, res) => {
   if (!input.success) return res.status(400).json(invalid(input.error));
   const { page, pageSize, status } = input.data;
   const user = res.locals.user;
-  const where = { ...scope(user), status };
-  const label = { select: { name: true } };
-  const [items, total] = await db.$transaction(
-    [
-      db.application.findMany({
-        where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: {
-          id: true,
-          firstName: true,
-          lastName: true,
-          updatedAt: true,
-          status: true,
-          version: true,
-          createdAt: true,
-          program: label,
-          intake: label,
-          agent: user.role === "ADMIN" ? label : false,
-        },
-      }),
-      db.application.count({ where }),
-    ],
-    { isolationLevel: "RepeatableRead" },
-  );
+  const admin = user.role === "ADMIN";
+  const owner = admin
+    ? Prisma.empty
+    : Prisma.sql`AND a."agentId" = ${user.id}::uuid`;
+  const filter = status
+    ? Prisma.sql`AND a.status = ${status}::"ReviewStatus"`
+    : Prisma.empty;
+  // One snapshot and one round trip. Count separately so an empty page still has a total.
+  const rows = await db.$queryRaw<{ total: number; id: string | null }[]>`
+    SELECT totals.total, page.*
+    FROM (SELECT COUNT(*)::int AS total FROM "Application" a WHERE true ${owner} ${filter}) totals
+    LEFT JOIN (
+      SELECT a.id, a."firstName", a."lastName", a."updatedAt", a.status, a.version, a."createdAt",
+        json_build_object('name', p.name) AS program,
+        json_build_object('name', i.name) AS intake
+        ${admin ? Prisma.sql`, json_build_object('name', u.name) AS agent` : Prisma.empty}
+      FROM "Application" a
+      JOIN "Program" p ON p.id = a."programId"
+      JOIN "Intake" i ON i.id = a."intakeId"
+      ${admin ? Prisma.sql`JOIN "User" u ON u.id = a."agentId"` : Prisma.empty}
+      WHERE true ${owner} ${filter}
+      ORDER BY a."createdAt" DESC, a.id DESC
+      LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
+    ) page ON true
+    ORDER BY page."createdAt" DESC, page.id DESC`;
+  let total = 0;
+  const items = [];
+  for (const { total: count, ...item } of rows) {
+    total = count;
+    if (item.id) items.push(item);
+  }
   res.json({ items, total, page, pageSize });
 });
 

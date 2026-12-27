@@ -1,4 +1,6 @@
 "use client";
+import { SessionReady } from "./portal-layout";
+import { useContext } from "react";
 import Skeleton from "./skeleton";
 import { useRouter } from "next/navigation";
 import Arrow from "../../components/arrow";
@@ -26,6 +28,7 @@ export default function ApplicationScreen({
   const item = useResource<Application>(
     id ? "applications/" + encodeURIComponent(id) : "",
   );
+  if (!useContext(SessionReady)) return <Skeleton />;
   const error = catalog.error ?? item.error;
   const row = item.data;
   const back = edit ? base + "/" + id : base;

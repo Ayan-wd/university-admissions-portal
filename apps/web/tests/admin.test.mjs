@@ -85,7 +85,23 @@ test("admin review and deletion are reflected in the owning agent portal", async
   }
   await login(credentials.email, credentials.password);
   await text(admin, "Invalid email or password.");
+  const session = Promise.withResolvers();
+  await admin.route(
+    "**/api/auth/me",
+    async (route) => {
+      await session.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  const list = admin.waitForResponse("**/api/applications?page=1");
   await login(email, password);
+  try {
+    assert.equal((await list).status(), 200);
+    assert.equal(await admin.locator(".row-actions").count(), 0);
+  } finally {
+    session.resolve();
+  }
   await text(admin, "All applications");
   const otherPath = "/admin/applications/" + other.row.id;
   assert.match(await link(admin, adminPath).innerText(), /Agent · Alex/);

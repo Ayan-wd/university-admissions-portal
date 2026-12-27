@@ -70,7 +70,7 @@ With both servers running on their default ports, run `npm run test:admin -w web
 
 Run `npm run benchmark -w api` with a dedicated PostgreSQL database named `admissions_bench` on `127.0.0.1`. Export `DATABASE_URL` with only `?connection_limit=5` in the query string and set `DIRECT_URL` to the same database. Run the migration and catalog seed commands above first. Use an empty database with no other clients. The script starts Express on a temporary loopback port and removes its synthetic rows on completion. Run this separately from CI because timings vary by host.
 
-### Local results
+### Local baseline before joining related records
 
 Measured on PostgreSQL 14.24, Node 22.22.1 and Prisma 6.19.3. The dataset contained 20,000 synthetic applications across 100 agents, 3 programs, 2 intakes and 4 statuses. Each agent owned 200 records. For each role and first-page size, the script sent 5 warmups followed by 50 sequential authenticated HTTP requests with no status filter. HTTP timing includes reading the JSON response from Express over loopback. It excludes Next.js, browser rendering and hosted network latency.
 
@@ -82,6 +82,19 @@ Measured on PostgreSQL 14.24, Node 22.22.1 and Prisma 6.19.3. The dataset contai
 | Agent |   50 |     13,748 |       6 |            7.26 / 9.29 |                           0 / 0 |
 
 Prisma query events recorded two authentication reads, one page read and one total count per request. Programs and intakes took two batched reads. Admin lists used one additional read for submitting agents. The counts stayed constant at both page sizes. Three transaction-control statements bring the totals to 10 statements for admins and 9 for agents. Prisma reports whole milliseconds per statement, so sub-millisecond reads can register as zero. The test asserts query counts and row counts without enforcing a time threshold.
+
+### Reducing network round trips
+
+The updated list endpoint uses two parameterized SELECTs for both roles. The first joins the session to its user and checks expiry. The second reads the requested page, related names and total count in one snapshot. The browser starts the session and data requests together and waits for the role check before displaying records.
+
+With the same local dataset and request counts, the updated endpoint returned the same response sizes and used no transaction-control statements. Local timings vary with machine load. The goal is fewer round trips to hosted PostgreSQL, so use browser timings for the end-to-end comparison.
+
+| Role  | Rows | SELECTs | HTTP median / p95 (ms) | Summed SELECT median / p95 (ms) |
+| ----- | ---: | ------: | ---------------------: | ------------------------------: |
+| Admin |   10 |       2 |           6.52 / 10.63 |                           2 / 3 |
+| Admin |   50 |       2 |          13.62 / 29.23 |                          5 / 11 |
+| Agent |   10 |       2 |           6.65 / 11.60 |                           1 / 3 |
+| Agent |   50 |       2 |           8.66 / 12.09 |                           1 / 2 |
 
 ### PostgreSQL plans
 

@@ -1,8 +1,10 @@
 "use client";
+import { SessionReady } from "./portal-layout";
+
 import Skeleton from "./skeleton";
 import Pagination from "./pagination";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useResource } from "../../lib/api";
 import { applicationsPath, statuses, type Row } from "./model";
 import { DeleteDialog } from "./review";
@@ -24,6 +26,7 @@ export default function Dashboard({
     total: number;
     pageSize: number;
   }>(`applications?page=${page}` + (status ? "&status=" + status : ""));
+  if (!useContext(SessionReady)) return <Skeleton list />;
   return (
     <>
       <div className="bar">
